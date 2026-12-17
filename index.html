@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaSkill — анализ ресурса отдела продаж</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B2545;
+    --navy-2:#16335C;
+    --accent:#2F6FEB;
+    --accent-soft:#EAF1FE;
+    --hot:#E07A1F;
+    --bg:#F4F6FA;
+    --card:#FFFFFF;
+    --line:#E3E8EF;
+    --text:#0F172A;
+    --muted:#64748B;
+    --soft:#F7F9FC;
+    --green:#1F8A5B;
+    --red:#D64545;
+    --shadow:0 1px 2px rgba(15,23,42,.04);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-size:15px;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p{margin:0}
+  button{font:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .container{max-width:1180px;margin:0 auto;padding:0 24px}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---------- Topbar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-mark{
+    width:38px;height:38px;border-radius:11px;flex:none;
+    background:linear-gradient(160deg,#16335C,#0B2545);
+    color:#fff;font-weight:800;font-size:18px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 10px rgba(11,37,69,.25);
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .brand-text strong{font-size:15px;color:var(--navy);letter-spacing:-.01em}
+  .brand-text span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .segmented{display:inline-flex;background:#EEF2F7;border-radius:999px;padding:4px;gap:2px}
+  .seg-btn{
+    border:0;background:transparent;cursor:pointer;
+    padding:8px 16px;border-radius:999px;
+    font-size:13.5px;font-weight:600;color:var(--muted);
+    white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s;
+  }
+  .seg-btn:hover{color:var(--navy)}
+  .seg-btn.is-active{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(15,23,42,.12)}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:
+      radial-gradient(900px 420px at 88% -10%, rgba(64,130,255,.38), transparent 60%),
+      radial-gradient(700px 380px at -5% 110%, rgba(47,111,235,.25), transparent 60%),
+      linear-gradient(160deg,#0B2545 0%,#0E2B53 55%,#123566 100%);
+    color:#fff;
+    padding:58px 0 54px;
+    border-radius:0 0 30px 30px;
+  }
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center}
+  .hero-eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:#9CC2FF;margin-bottom:18px;
+  }
+  .hero-eyebrow::before{content:"";width:26px;height:2px;border-radius:2px;background:#4C8DFF}
+  .hero h1{
+    font-size:clamp(30px,4.2vw,52px);
+    line-height:1.07;letter-spacing:-.025em;font-weight:800;
+    margin-bottom:18px;
+  }
+  .hero h1 span{display:block;color:#9CC2FF}
+  .hero-sub{font-size:clamp(15px,1.35vw,17.5px);color:#C9D8F0;line-height:1.5;max-width:520px}
+  .hero-note{margin-top:22px;font-size:12.5px;color:#8FA6C9}
+  .hero-kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kpi{
+    background:rgba(255,255,255,.065);
+    border:1px solid rgba(255,255,255,.13);
+    border-radius:18px;padding:20px 20px 18px;
+    backdrop-filter:blur(4px);
+  }
+  .kpi-label{font-size:12.5px;color:#A9BEE0;line-height:1.3}
+  .kpi-value{
+    font-size:clamp(26px,2.7vw,36px);font-weight:800;letter-spacing:-.015em;
+    margin:8px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .kpi-delta{font-size:12.5px;font-weight:600;color:#8FE3B0}
+  .kpi-delta--neutral{color:#A9BEE0;font-weight:500}
+  .kpi-delta--warn{color:#FFD08A}
+
+  /* ---------- Sections ---------- */
+  .section{padding:56px 0 4px}
+  .section-head{margin-bottom:22px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;letter-spacing:-.015em;color:var(--navy);font-weight:800}
+  .lede{margin-top:8px;color:var(--muted);font-size:15px;max-width:620px;line-height:1.5}
+  .horizon-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-bottom:16px}
+  .horizon-note{font-size:13px;color:var(--muted);line-height:1.4}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px;box-shadow:var(--shadow);
+  }
+  .card-title{font-size:16px;font-weight:700;color:var(--navy);letter-spacing:-.01em}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .card-note{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.45}
+
+  .grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:stretch}
+  .grid-2--start{align-items:start}
+  .grid-2--even{grid-template-columns:1fr 1fr}
+  .chart-card{display:flex;flex-direction:column}
+  .chart-card .card-note{margin-bottom:14px}
+  .chart-card .insight{margin-top:auto}
+  .insight{margin-top:14px;background:var(--soft);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:11px 14px;font-size:13px;color:#334155;line-height:1.45}
+
+  .mini-grid{display:grid;gap:10px}
+  .mini-grid--2{grid-template-columns:1fr 1fr}
+  .mini-grid--3{grid-template-columns:repeat(3,1fr)}
+  .mini{background:var(--soft);border-radius:14px;padding:14px}
+  .mini b{display:block;font-size:22px;font-weight:800;color:var(--navy);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .mini span{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.35}
+
+  /* ---------- Chart ---------- */
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .dot--warm{background:linear-gradient(180deg,#4C8DFF,#1D4ED8)}
+  .dot--hot{background:linear-gradient(180deg,#F59E0B,#D97706)}
+  .dot--forecast{background:repeating-linear-gradient(135deg,#7FA3E0 0 3px,#DCE7FA 3px 6px);border:1px solid #7FA3E0}
+  .chart{display:flex;gap:8px;align-items:flex-start;padding-top:4px}
+  .chart-col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+  .bars{
+    width:100%;height:248px;display:flex;align-items:flex-end;justify-content:center;gap:8px;
+    padding-top:24px;transition:opacity .2s;
+  }
+  .chart-col[data-month]:not(.is-active) .bars{opacity:.28}
+  .bar{width:30px;max-width:26%;border-radius:9px 9px 4px 4px;position:relative;transition:height .25s ease}
+  .bar span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+  .bar--warm{background:linear-gradient(180deg,#4C8DFF,#1D4ED8)}
+  .bar--hot{background:linear-gradient(180deg,#F59E0B,#D97706)}
+  .bar--forecast{background:repeating-linear-gradient(135deg,#9DB9EC 0 7px,#E4EDFB 7px 14px);border:1px dashed #6F93D6}
+  .bar--forecast span{color:#4A6FA8}
+  .chart-label{padding-top:10px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .chart-col.is-active .chart-label{color:var(--navy)}
+
+  /* ---------- Funnel ---------- */
+  .funnel-toggle{display:flex}
+  .funnel-row .funnel-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:#334155;margin-bottom:6px}
+  .funnel-head b{font-size:15px;color:var(--navy);font-variant-numeric:tabular-nums}
+  .funnel-track{height:12px;border-radius:99px;background:#EEF2F7;overflow:hidden}
+  .funnel-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,#0B2545,#2F6FEB);transition:width .3s ease}
+  .funnel--hot .funnel-bar{background:linear-gradient(90deg,#9A4A0A,#F59E0B)}
+  .funnel-step{font-size:12px;color:var(--muted);margin:7px 0 7px 2px}
+  [hidden]{display:none !important}
+  .funnel-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+
+  /* ---------- Evening & speed ---------- */
+  .big-stat{display:flex;align-items:flex-end;gap:14px;margin:16px 0 4px}
+  .big-stat b{font-size:46px;line-height:1;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+  .big-stat span{font-size:13.5px;color:var(--muted);line-height:1.35;padding-bottom:3px}
+  .day{position:relative;padding-top:26px;margin-top:12px}
+  .day-callout{position:absolute;right:0;top:0;font-size:12px;font-weight:700;color:var(--accent)}
+  .day-track{height:46px;border-radius:12px;background:#EEF2F7;position:relative;overflow:hidden}
+  .day-window{
+    position:absolute;top:0;bottom:0;left:77.08%;width:16.67%;
+    background:linear-gradient(180deg,#4C8DFF,#1D4ED8);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:13px;border-radius:8px;
+    box-shadow:0 4px 10px rgba(29,78,216,.35);
+  }
+  .day-ticks{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:#94A3B8;font-variant-numeric:tabular-nums}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .fact{background:var(--soft);border-radius:14px;padding:12px 14px}
+  .fact b{display:block;font-size:16px;font-weight:800;color:var(--navy)}
+  .fact span{display:block;margin-top:2px;font-size:12px;color:var(--muted);line-height:1.35}
+
+  .speed{margin-top:18px}
+  .speed-row + .speed-row{margin-top:14px}
+  .speed-head{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .speed-head b{color:var(--navy);font-variant-numeric:tabular-nums}
+  .speed-track{height:12px;border-radius:99px;background:#EEF2F7;overflow:hidden}
+  .speed-bar{height:100%;border-radius:99px}
+  .speed-bar--goal{width:12%;background:var(--green)}
+  .speed-bar--fact{width:100%;background:linear-gradient(90deg,#F59E0B,#D64545)}
+  .speed .mini-grid{margin-top:20px}
+
+  /* ---------- Load / slider ---------- */
+  .load-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+  .load-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .field-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .big-value{
+    font-size:58px;font-weight:800;color:var(--navy);line-height:1;letter-spacing:-.025em;
+    margin-top:10px;font-variant-numeric:tabular-nums;
+  }
+  .badge{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;transition:background .15s,color .15s}
+  .badge--reserve{background:#EAF1FE;color:#1D4ED8}
+  .badge--balance{background:#E3F6EC;color:#187A4E}
+  .badge--deficit{background:#FDE8E8;color:#B42318}
+
+  input[type=range].range{
+    -webkit-appearance:none;appearance:none;width:100%;height:28px;
+    background:transparent;margin:20px 0 2px;cursor:pointer;display:block;
+  }
+  input[type=range].range::-webkit-slider-runnable-track{
+    height:8px;border-radius:99px;
+    background:linear-gradient(90deg,var(--navy) 0%,var(--accent) var(--fill,56%),#E3E8EF var(--fill,56%),#E3E8EF 100%);
+  }
+  input[type=range].range::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;
+    background:#fff;border:3px solid var(--accent);margin-top:-10px;
+    box-shadow:0 2px 6px rgba(15,23,42,.22);
+  }
+  input[type=range].range::-moz-range-track{height:8px;border-radius:99px;background:#E3E8EF}
+  input[type=range].range::-moz-range-progress{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--navy),var(--accent))}
+  input[type=range].range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 2px 6px rgba(15,23,42,.22)}
+  input[type=range].range:focus-visible{outline:none}
+  input[type=range].range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(47,111,235,.22),0 2px 6px rgba(15,23,42,.22)}
+  input[type=range].range:focus-visible::-moz-range-thumb{box-shadow:0 0 0 5px rgba(47,111,235,.22)}
+
+  .range-legend{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-top:6px}
+  .range-legend b{color:var(--navy);font-variant-numeric:tabular-nums}
+  .quick-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip-btn{
+    border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:8px 14px;font-size:13px;font-weight:600;color:var(--navy);
+    cursor:pointer;transition:background .15s,border-color .15s;
+  }
+  .chip-btn:hover{background:var(--soft);border-color:#CBD5E1}
+
+  .util-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:600;color:var(--muted)}
+  .util-head b{font-size:24px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+  .meter{position:relative;margin-top:12px}
+  .meter-track{display:flex;height:12px;border-radius:99px;overflow:hidden}
+  .meter-zone{height:100%}
+  .meter-zone--reserve{width:70.83%;background:#D6E4FF}
+  .meter-zone--balance{width:12.5%;background:#BDEBD0}
+  .meter-zone--deficit{width:16.67%;background:#F9C9C9}
+  .meter-marker{
+    position:absolute;top:50%;left:62%;width:22px;height:22px;border-radius:50%;
+    background:#fff;border:3px solid var(--navy);transform:translate(-50%,-50%);
+    box-shadow:0 2px 6px rgba(15,23,42,.22);transition:left .15s ease;
+  }
+  .meter-scale{position:relative;height:18px;margin-top:7px;font-size:11.5px;color:#94A3B8;font-variant-numeric:tabular-nums}
+  .meter-scale span{position:absolute;top:0;white-space:nowrap}
+  .ms-0{left:0}
+  .ms-85{left:70.83%;transform:translateX(-82%)}
+  .ms-100{left:83.33%;transform:translateX(-50%)}
+  .ms-120{right:0}
+  .load-metrics .mini-grid{margin-top:20px}
+  .hint{
+    margin-top:16px;background:var(--soft);border-left:3px solid var(--accent);
+    border-radius:0 12px 12px 0;padding:12px 14px;font-size:13.5px;color:#334155;line-height:1.45;
+  }
+
+  /* ---------- Staff ---------- */
+  .staff-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  .staff-table th{
+    text-align:right;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--muted);padding:8px 8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  .staff-table th:first-child,.staff-table td:first-child{text-align:left;padding-left:0}
+  .staff-table td{padding:14px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;color:#334155}
+  .staff-table td:first-child{color:var(--navy)}
+  .staff-table tr:last-child td{border-bottom:0}
+  .staff-table td:last-child{font-weight:800;color:var(--navy);background:var(--accent-soft);border-radius:0}
+  .staff-table th:last-child{background:var(--accent-soft);border-radius:10px 10px 0 0;color:#1D4ED8}
+  .staff-cards{display:none}
+
+  .peak-big{display:flex;align-items:baseline;gap:12px;margin:6px 0 18px}
+  .peak-big b{font-size:46px;line-height:1;font-weight:800;color:var(--navy);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .peak-big span{font-size:13.5px;color:var(--muted)}
+  .peak-row + .peak-row{margin-top:12px}
+  .peak-head{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .peak-head b{color:var(--navy);font-variant-numeric:tabular-nums}
+  .peak-track{height:12px;border-radius:99px;background:#EEF2F7;overflow:hidden}
+  .peak-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,#0B2545,#2F6FEB)}
+  .peak-bar--hot{background:linear-gradient(90deg,#B45309,#F59E0B)}
+  .peak-list{list-style:none;margin:18px 0 0;padding:0;font-size:13.5px;color:#334155;line-height:1.5}
+  .peak-list li{position:relative;padding-left:16px}
+  .peak-list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .peak-list li + li{margin-top:6px}
+  .peak-list b{color:var(--navy)}
+
+  .assumptions{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:0 24px;box-shadow:var(--shadow)}
+  .assumptions summary{
+    list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;
+    padding:18px 0;font-weight:700;color:var(--navy);font-size:15px;
+  }
+  .assumptions summary::-webkit-details-marker{display:none}
+  .assumptions-hint{flex:1;text-align:right;font-size:12.5px;font-weight:500;color:var(--muted)}
+  .assumptions-hint.is-changed{color:#B45309;font-weight:600}
+  .assumptions-flag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#92400E;background:#FEF3C7;padding:4px 8px;border-radius:999px;white-space:nowrap}
+  .chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;margin-right:4px;flex:none}
+  .assumptions[open] .chev{transform:rotate(-135deg)}
+  .assumptions-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-bottom:10px}
+  .assumption{background:var(--soft);border-radius:14px;padding:14px;display:flex;flex-direction:column}
+  .assumption-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .assumption-head label{font-size:12px;font-weight:600;color:var(--muted);line-height:1.25}
+  .assumption-head output{font-size:19px;font-weight:800;color:var(--navy);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .assumption .range{margin:8px 0 0;height:24px}
+  .assumption .range::-webkit-slider-runnable-track{height:6px}
+  .assumption .range::-webkit-slider-thumb{width:22px;height:22px;margin-top:-8px;border-width:2px}
+  .assumption .range::-moz-range-track{height:6px}
+  .assumption .range::-moz-range-thumb{width:18px;height:18px;border-width:2px}
+  .assumption-note{display:block;margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.4}
+  .assumptions-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 0 20px;font-size:12.5px;color:var(--muted)}
+  .assumptions-status{font-weight:600;color:var(--muted)}
+  .assumptions-status.is-changed{color:#B45309}
+  .assumptions-foot .chip-btn{padding:6px 12px;font-size:12px}
+
+  /* ---------- Decision ---------- */
+  .cta-wrap{display:flex;justify-content:center;margin-top:6px}
+  .btn-primary{
+    appearance:none;border:0;cursor:pointer;
+    background:linear-gradient(180deg,#1A3A68,#0B2545);color:#fff;
+    font-weight:700;font-size:16px;padding:16px 32px;border-radius:999px;
+    box-shadow:0 10px 24px rgba(11,37,69,.28);
+    transition:transform .15s,box-shadow .15s;
+  }
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(11,37,69,.32)}
+  .btn-primary:active{transform:translateY(0)}
+
+  .rec{margin-top:26px;animation:rise .3s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .rec-grid{display:grid;grid-template-columns:1fr 1.12fr;gap:20px;align-items:start}
+  .rec-scenario{background:linear-gradient(180deg,#FFFFFF,#F8FAFD)}
+  .rec-strategy{border-color:#CBD9F2}
+  .rec-kicker{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:#EEF2F7;font-size:12.5px;font-weight:600;color:var(--navy);white-space:nowrap}
+  .chip--reserve{background:#EAF1FE;color:#1D4ED8}
+  .chip--balance{background:#E3F6EC;color:#187A4E}
+  .chip--deficit{background:#FDE8E8;color:#B42318}
+  .rec h3{font-size:19px;line-height:1.3;color:var(--navy);letter-spacing:-.01em;margin-bottom:12px}
+  .rec-strategy h3{font-size:20px}
+  .rec h3 sup{color:var(--accent);font-weight:800}
+  .rec-facts{list-style:none;margin:0;padding:0;font-size:14px;color:#334155;line-height:1.5}
+  .rec-facts li{position:relative;padding-left:16px}
+  .rec-facts li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .rec-facts li + li{margin-top:8px}
+  .rec-sub{margin-top:18px;margin-bottom:10px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .rec-actions{list-style:none;margin:0;padding:0;counter-reset:step}
+  .rec-actions li{counter-increment:step;position:relative;padding-left:32px;font-size:14px;color:#1E293B;line-height:1.45}
+  .rec-actions li + li{margin-top:10px}
+  .rec-actions li::before{
+    content:counter(step);position:absolute;left:0;top:0;
+    width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  .rec-steps{margin:0;padding-left:20px;font-size:14px;color:#1E293B;line-height:1.5}
+  .rec-steps li + li{margin-top:6px}
+  .rec-steps li::marker{color:var(--accent);font-weight:700}
+  .asterisk{
+    margin-top:18px;padding:16px;border-radius:14px;
+    background:var(--soft);border:1px dashed #C6D2E3;
+    font-size:13.5px;color:#334155;line-height:1.5;
+  }
+  .asterisk-title{font-weight:700;color:var(--navy);margin-bottom:4px}
+  .asterisk ul{margin:8px 0 0;padding-left:18px}
+  .asterisk li + li{margin-top:4px}
+  .asterisk .rule{margin-top:10px}
+  .asterisk .rule b{color:var(--navy)}
+
+  /* ---------- Footer ---------- */
+  .footer{padding:44px 0 44px;color:#94A3B8;font-size:12.5px}
+  .footer-inner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:980px){
+    .hero{padding:42px 0 38px}
+    .hero-grid{grid-template-columns:1fr;gap:30px}
+    .grid-2,.grid-2--even,.rec-grid{grid-template-columns:1fr}
+    .load-grid{grid-template-columns:1fr;gap:28px}
+    .assumptions-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:760px){
+    .container{padding:0 16px}
+    .section{padding:40px 0 2px}
+    .card{padding:18px}
+    .brand-text span{display:none}
+    .topbar-inner{flex-direction:column;align-items:stretch;gap:10px;padding-top:10px;padding-bottom:10px}
+    .topbar .segmented{display:flex}
+    .topbar .seg-btn{flex:1;padding:9px 8px;text-align:center}
+    .horizon-row{flex-direction:column;align-items:stretch;gap:8px}
+    .horizon-toggle{display:flex}
+    .horizon-toggle .seg-btn{flex:1;padding:9px 8px;text-align:center}
+    .hero{border-radius:0 0 22px 22px}
+    .hero-kpis{gap:10px}
+    .kpi{padding:14px 14px 12px;border-radius:15px}
+    .kpi-value{font-size:26px}
+    .card-head{margin-bottom:14px}
+    .bars{height:136px}
+    .bar{width:24px}
+    .staff-table{display:none}
+    .staff-cards{display:grid;gap:10px;margin-top:4px}
+    .staff-card{background:var(--soft);border-radius:14px;padding:14px 16px}
+    .staff-card-title{font-weight:800;color:var(--navy);font-size:15px;margin-bottom:8px}
+    .staff-card-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);padding:5px 0}
+    .staff-card-row b{color:var(--navy);font-variant-numeric:tabular-nums}
+    .staff-card-row--total{margin-top:6px;padding-top:10px;border-top:1px dashed #D7DFEA;font-weight:600}
+    .staff-card-row--total b{font-size:18px;font-weight:800;color:var(--accent)}
+    .assumptions{padding:0 18px}
+    .assumptions-hint{display:none}
+    .chev{margin-left:auto}
+    .assumptions-grid{grid-template-columns:1fr 1fr;padding-bottom:18px}
+    .assumption{padding:12px}
+    .assumption b{font-size:19px}
+    .mini-grid--3{grid-template-columns:1fr 1fr}
+    .mini-grid--3 .mini:last-child{grid-column:1 / -1}
+    .big-value{font-size:50px}
+    .big-stat b,.peak-big b{font-size:40px}
+    .btn-primary{width:100%;padding:16px 20px}
+    .footer{padding:32px 0 36px}
+  }
+  @media (max-width:420px){
+    .meter-scale{font-size:10.5px}
+    .assumptions-grid{grid-template-columns:1fr}
+    .assumptions-foot{padding-bottom:18px}
+    .facts{gap:8px}
+    .fact{padding:11px 12px}
+    .funnel-toggle .seg-btn{padding:8px 12px}
+    .rec h3{font-size:17.5px}
+    .rec-strategy h3{font-size:18px}
+    .load-top .badge{margin-top:2px}
+    .day-window{font-size:12px}
+    .mini{padding:12px}
+    .mini b{font-size:20px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== TOPBAR ===================== -->
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">N</span>
+      <div class="brand-text">
+        <strong>NovaSkill</strong>
+        <span>Анализ ресурса отдела продаж</span>
+      </div>
+    </div>
+    <div class="segmented" id="period-tabs" role="tablist" aria-label="Период">
+      <button class="seg-btn" role="tab" aria-selected="false" data-period="jun">Июнь</button>
+      <button class="seg-btn" role="tab" aria-selected="false" data-period="jul">Июль</button>
+      <button class="seg-btn is-active" role="tab" aria-selected="true" data-period="aug">Август</button>
+    </div>
+    <div class="segmented horizon-toggle topbar-horizon" id="topbar-horizon" role="group" aria-label="Горизонт расчёта" hidden>
+      <button class="seg-btn is-active" type="button" data-horizon="aug" aria-pressed="true">Август · факт</button>
+      <button class="seg-btn" type="button" data-horizon="sep" aria-pressed="false">Сентябрь · прогноз</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">Июнь — август 2026</div>
+      <h1>Анализ ресурса <span>отдела продаж</span></h1>
+      <p class="hero-sub">За три месяца поток вырос на 91%, но 66% заявок ждут ответа дольше трёх часов. Разбираем цифры и показываем, какой шаг выбрать.</p>
+      <p class="hero-note">Цифры условные — из тестового задания. Период наблюдения: июнь — август 2026.</p>
+    </div>
+    <div class="hero-kpis" aria-live="polite">
+      <div class="kpi">
+        <div class="kpi-label">Тёплых контактов в день</div>
+        <div class="kpi-value" id="kpi-warm">176</div>
+        <div class="kpi-delta" id="kpi-warm-delta">+38,6% к июлю</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Горячих заявок в день</div>
+        <div class="kpi-value" id="kpi-hot">18</div>
+        <div class="kpi-delta" id="kpi-hot-delta">+28,6% к июлю</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Медиана первого ответа</div>
+        <div class="kpi-value">8 ч 40 м</div>
+        <div class="kpi-delta kpi-delta--warn">цель — 15 минут</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Заказов в день</div>
+        <div class="kpi-value" id="kpi-orders">42,7</div>
+        <div class="kpi-delta" id="kpi-orders-delta">+35,9% к июлю</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 01 · ПОТОК И ВОРОНКА ===================== -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">01 · Поток и воронка</div>
+      <h2>Факт и прогноз контактов</h2>
+    </div>
+    <div class="grid-2">
+
+      <article class="card chart-card">
+        <div class="card-head">
+          <h3 class="card-title">Динамика потока</h3>
+          <div class="legend">
+            <span><i class="dot dot--warm"></i>Тёплые</span>
+            <span><i class="dot dot--hot"></i>Горячие</span>
+            <span><i class="dot dot--forecast"></i>Сентябрь — прогноз</span>
+          </div>
+        </div>
+        <div class="chart" id="chart">
+          <div class="chart-col" data-month="jun">
+            <div class="bars">
+              <div class="bar bar--warm" style="height:38%" title="Тёплые: 92"><span>92</span></div>
+              <div class="bar bar--hot" style="height:39%" title="Горячие: 9"><span>9</span></div>
+            </div>
+            <div class="chart-label">Июнь</div>
+          </div>
+          <div class="chart-col" data-month="jul">
+            <div class="bars">
+              <div class="bar bar--warm" style="height:52%" title="Тёплые: 127"><span>127</span></div>
+              <div class="bar bar--hot" style="height:61%" title="Горячие: 14"><span>14</span></div>
+            </div>
+            <div class="chart-label">Июль</div>
+          </div>
+          <div class="chart-col is-active" data-month="aug">
+            <div class="bars">
+              <div class="bar bar--warm" style="height:72%" title="Тёплые: 176"><span>176</span></div>
+              <div class="bar bar--hot" style="height:78%" title="Горячие: 18"><span>18</span></div>
+            </div>
+            <div class="chart-label">Август</div>
+          </div>
+          <div class="chart-col chart-col--forecast">
+            <div class="bars">
+              <div class="bar bar--forecast" style="height:100%" title="Прогноз тёплых: ~243"><span>~243</span></div>
+              <div class="bar bar--forecast" style="height:100%" title="Прогноз горячих: ~23"><span>~23</span></div>
+            </div>
+            <div class="chart-label">Сентябрь</div>
+          </div>
+        </div>
+        <p class="card-note">Факт: 92 → 127 → 176 тёплых (9 → 14 → 18 горячих). Сентябрь — прогноз ~243 тёплых и ~23 горячих при сохранении роста +38% в месяц; это не факт.</p>
+        <div class="insight" id="chart-insight">При таком прогнозе сентябрь уже не закрывается текущей командой: ~266 контактов (243 тёплых + 23 горячих) выше 100% её ёмкости (~260).</div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3 class="card-title">Воронка на 100 контактов</h3>
+          <div class="segmented funnel-toggle" role="group" aria-label="Тип воронки">
+            <button class="seg-btn is-active" data-funnel="warm" aria-pressed="true">Тёплые</button>
+            <button class="seg-btn" data-funnel="hot" aria-pressed="false">Горячие</button>
+          </div>
+        </div>
+
+        <div class="funnel" data-funnel-panel="warm">
+          <div class="funnel-row">
+            <div class="funnel-head"><span>Тёплые контакты</span><b>100</b></div>
+            <div class="funnel-track"><div class="funnel-bar" style="width:100%"></div></div>
+          </div>
+          <div class="funnel-step">↓ 64% дошли до диалога</div>
+          <div class="funnel-row">
+            <div class="funnel-head"><span>Начали диалог</span><b>64</b></div>
+            <div class="funnel-track"><div class="funnel-bar" style="width:64%"></div></div>
+          </div>
+          <div class="funnel-step">↓ 28% диалогов → заказ</div>
+          <div class="funnel-row">
+            <div class="funnel-head"><span>Оформили заказ и внесли деньги</span><b>18</b></div>
+            <div class="funnel-track"><div class="funnel-bar" style="width:18%"></div></div>
+          </div>
+          <div class="funnel-step">↓ 39% заказов → полная оплата</div>
+          <div class="funnel-row">
+            <div class="funnel-head"><span>Полностью оплатили за 14 дней</span><b>7</b></div>
+            <div class="funnel-track"><div class="funnel-bar" style="width:7%"></div></div>
+          </div>
+        </div>
+
+        <div class="funnel funnel--hot" data-funnel-panel="hot" hidden>
+          <div class="funnel-row">
+            <div class="funnel-head"><span>Горячие заявки</span><b>100</b></div>
+            <div class="funnel-track"><div class="funnel-bar" style="width:100%"></div></div>
+          </div>
+          <div class="funnel-step">↓ 82% дошли до диалога</div>
+          <div class="funnel-row">
+            <div class="funnel-head"><span>Начали диалог</span><b>82</b></div>
+            <div class="funnel-track"><div class="funnel-bar" style="width:82%"></div></div>
+          </div>
+          <div class="funnel-step">↓ 74% диалогов → заказ</div>
+          <div class="funnel-row">
+            <div class="funnel-head"><span>Оформили заказ и внесли деньги</span><b>61</b></div>
+            <div class="funnel-track"><div class="funnel-bar" style="width:61%"></div></div>
+          </div>
+          <div class="funnel-step">↓ 70% заказов → полная оплата</div>
+          <div class="funnel-row">
+            <div class="funnel-head"><span>Полностью оплатили за 14 дней</span><b>43</b></div>
+            <div class="funnel-track"><div class="funnel-bar" style="width:43%"></div></div>
+          </div>
+        </div>
+
+        <div class="funnel-stats">
+          <div class="mini"><b id="funnel-orders">42,7</b><span>заказов в день</span></div>
+          <div class="mini"><b id="funnel-paid">20,1</b><span>из них полная оплата за 14 дней</span></div>
+        </div>
+        <p class="card-note">Горячая заявка конвертит в 3,4 раза лучше на заказе: 61% против 18%.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 02 · ВРЕМЯ И СКОРОСТЬ ===================== -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">02 · Время и скорость</div>
+      <h2>Узкое место — вечер и скорость ответа</h2>
+    </div>
+    <div class="grid-2 grid-2--even">
+
+      <article class="card">
+        <h3 class="card-title">Когда приходит поток</h3>
+        <div class="big-stat">
+          <b>64%</b>
+          <span>контактов приходят в окно<br>с 18:30 до 22:30</span>
+        </div>
+        <div class="day">
+          <div class="day-callout">18:30–22:30</div>
+          <div class="day-track"><div class="day-window">64%</div></div>
+          <div class="day-ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+        </div>
+        <div class="facts">
+          <div class="fact"><b>7 дней</b><span>отдел обрабатывает заявки каждую неделю</span></div>
+          <div class="fact"><b>2 дня</b><span>обычно длится нагрузка запуска</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3 class="card-title">Скорость первого ответа</h3>
+        <div class="speed">
+          <div class="speed-row">
+            <div class="speed-head"><span>Цель</span><b>15 минут</b></div>
+            <div class="speed-track"><div class="speed-bar speed-bar--goal"></div></div>
+          </div>
+          <div class="speed-row">
+            <div class="speed-head"><span>Факт · медиана</span><b>8 ч 40 мин</b></div>
+            <div class="speed-track"><div class="speed-bar speed-bar--fact"></div></div>
+          </div>
+          <div class="mini-grid mini-grid--3">
+            <div class="mini"><b>6%</b><span>ответов за 15 минут</span></div>
+            <div class="mini"><b>34%</b><span>ответов за 3 рабочих часа</span></div>
+            <div class="mini"><b>65%</b><span>первых касаний закрывает бот</span></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 03 · НАГРУЗКА ===================== -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">03 · Нагрузка</div>
+      <h2>Хватит ли людей в смене?</h2>
+      <p class="lede">Выберите горизонт — факт августа или прогноз сентября — и подвиньте слайдер: загрузка и запас команды пересчитаются сразу.</p>
+    </div>
+
+    <div class="horizon-row">
+      <div class="segmented horizon-toggle" role="group" aria-label="Горизонт расчёта">
+        <button class="seg-btn is-active" type="button" data-horizon="aug" aria-pressed="true">Август · факт</button>
+        <button class="seg-btn" type="button" data-horizon="sep" aria-pressed="false">Сентябрь · прогноз</button>
+      </div>
+      <span class="horizon-note" id="horizon-note">Расчёт по факту августа: 176 тёплых + 18 горячих в день.</span>
+    </div>
+
+    <article class="card">
+      <div class="load-grid">
+
+        <div class="load-controls">
+          <div class="load-top">
+            <div>
+              <div class="field-label">Менеджеров в смене</div>
+              <div class="big-value" id="mgr-value">9,2</div>
+            </div>
+            <span class="badge badge--reserve" id="status-badge">Резерв</span>
+          </div>
+
+          <input class="range" id="mgr" type="range" min="3" max="14" step="0.1" value="9.2" aria-label="Менеджеров в смене">
+
+          <div class="range-legend">
+            <span>Сейчас: <b>9,2</b></span>
+            <span>Цель: <b id="target-value">7,7</b></span>
+          </div>
+
+          <div class="quick-row">
+            <button class="chip-btn" type="button" data-set="current">Как сейчас · 9,2</button>
+            <button class="chip-btn" type="button" data-set="target">Цель · <span id="target-btn">7,7</span></button>
+          </div>
+        </div>
+
+        <div class="load-metrics">
+          <div class="util-head"><span>Загрузка смены</span><b id="util-value">75%</b></div>
+          <div class="meter">
+            <div class="meter-track">
+              <div class="meter-zone meter-zone--reserve"></div>
+              <div class="meter-zone meter-zone--balance"></div>
+              <div class="meter-zone meter-zone--deficit"></div>
+            </div>
+            <div class="meter-marker" id="meter-marker" style="left:62.1%"></div>
+          </div>
+          <div class="meter-scale">
+            <span class="ms-0">0%</span>
+            <span class="ms-85">85%</span>
+            <span class="ms-100">100%</span>
+            <span class="ms-120">120%</span>
+          </div>
+
+          <div class="mini-grid mini-grid--2">
+            <div class="mini"><b id="load-value">5,2 ч</b><span id="load-label">нагрузка на менеджера из 7 ч</span></div>
+            <div class="mini"><b id="cap-value">64,4 ч</b><span id="cap-label">ёмкость смены против 48,0 ч потребности</span></div>
+          </div>
+
+          <div class="hint" id="hint">До баланса: убрать 1,1 из смены. Запас можно направить в вечернее окно — там нужно 7,7 одновременно.</div>
+        </div>
+
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===================== 04 · ШТАТ ===================== -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">04 · Штат</div>
+      <h2>Сколько людей нужно на самом деле</h2>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <h3 class="card-title" id="staff-title">Расчёт численности: август (факт)</h3>
+
+        <table class="staff-table">
+          <thead>
+            <tr><th>График</th><th>Смен в неделю</th><th>FTE</th><th data-reserve-label>С резервом 15%</th><th>К найму</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>5/2</b></td><td data-cell="week">49</td><td data-cell="fte52">9,8</td><td data-cell="res52">11,3</td><td data-cell="hire52">12</td></tr>
+            <tr><td><b>6 смен в неделю</b></td><td data-cell="week">49</td><td data-cell="fte6">8,2</td><td data-cell="res6">9,4</td><td data-cell="hire6">10</td></tr>
+          </tbody>
+        </table>
+
+        <div class="staff-cards">
+          <div class="staff-card">
+            <div class="staff-card-title">5/2</div>
+            <div class="staff-card-row"><span>Смен в неделю</span><b data-cell="week">49</b></div>
+            <div class="staff-card-row"><span>FTE</span><b data-cell="fte52">9,8</b></div>
+            <div class="staff-card-row"><span data-reserve-label>С резервом 15%</span><b data-cell="res52">11,3</b></div>
+            <div class="staff-card-row staff-card-row--total"><span>К найму</span><b data-cell="hire52">12</b></div>
+          </div>
+          <div class="staff-card">
+            <div class="staff-card-title">6 смен в неделю</div>
+            <div class="staff-card-row"><span>Смен в неделю</span><b data-cell="week">49</b></div>
+            <div class="staff-card-row"><span>FTE</span><b data-cell="fte6">8,2</b></div>
+            <div class="staff-card-row"><span data-reserve-label>С резервом 15%</span><b data-cell="res6">9,4</b></div>
+            <div class="staff-card-row staff-card-row--total"><span>К найму</span><b data-cell="hire6">10</b></div>
+          </div>
+        </div>
+
+        <p class="card-note" id="staff-note">Смен в день: 48,0 ÷ 7 = 6,9 → 7. В неделю — 49 смен. Резерв 15% — отпуска, болезни, пики.</p>
+      </article>
+
+      <article class="card">
+        <h3 class="card-title">Пик запуска</h3>
+        <div class="peak-big"><b>690</b><span>контактов в пиковый день</span></div>
+        <div class="peak-row">
+          <div class="peak-head"><span>Обычный день</span><b id="peak-regular">7 смен</b></div>
+          <div class="peak-track"><div class="peak-bar" id="peak-bar-regular" style="width:27%"></div></div>
+        </div>
+        <div class="peak-row">
+          <div class="peak-head"><span>Пиковый день</span><b id="peak-shifts">26 смен</b></div>
+          <div class="peak-track"><div class="peak-bar peak-bar--hot" style="width:100%"></div></div>
+        </div>
+        <ul class="peak-list">
+          <li>690 контактов → <b id="peak-hours">178 ч</b> работы в день</li>
+          <li><b id="peak-diff">+20 смен</b> <span id="peak-diff-tail">сверх обычных 7 — на два дня запуска</span></li>
+        </ul>
+        <p class="card-note">Спрос на пике требует увеличения ресурса. Рекомендация: предусмотреть surge-пул, а не нанимать с запасом в штат.</p>
+      </article>
+    </div>
+
+    <details class="assumptions" id="assumptions">
+      <summary>
+        <span>Допущения расчёта</span>
+        <span class="assumptions-flag" id="assumptions-flag" hidden>изменены</span>
+        <span class="assumptions-hint" id="assumptions-hint">7 ч · резерв 15% · вес горячей 2,5 · калибровка 48 ч</span>
+        <span class="chev" aria-hidden="true"></span>
+      </summary>
+      <div class="assumptions-grid">
+        <div class="assumption">
+          <div class="assumption-head">
+            <label for="a-hours">Часов в смене</label>
+            <output id="a-hours-out" for="a-hours">7 ч</output>
+          </div>
+          <input class="range" id="a-hours" type="range" min="6" max="8" step="0.5" value="7" aria-label="Полезных часов в смене">
+          <span class="assumption-note">полезная работа менеджера за смену</span>
+        </div>
+        <div class="assumption">
+          <div class="assumption-head">
+            <label for="a-reserve">Резерв</label>
+            <output id="a-reserve-out" for="a-reserve">15%</output>
+          </div>
+          <input class="range" id="a-reserve" type="range" min="5" max="25" step="1" value="15" aria-label="Резерв на отпуска, болезни и пики, %">
+          <span class="assumption-note">на отпуска, болезни и пики</span>
+        </div>
+        <div class="assumption">
+          <div class="assumption-head">
+            <label for="a-weight">Вес горячей</label>
+            <output id="a-weight-out" for="a-weight">2,5</output>
+          </div>
+          <input class="range" id="a-weight" type="range" min="1.5" max="3.5" step="0.1" value="2.5" aria-label="Вес горячей заявки в трудозатратах">
+          <span class="assumption-note">1 горячая ≈ 2,5 тёплых по трудозатратам</span>
+        </div>
+        <div class="assumption">
+          <div class="assumption-head">
+            <label for="a-calib">Калибровка</label>
+            <output id="a-calib-out" for="a-calib">48 ч</output>
+          </div>
+          <input class="range" id="a-calib" type="range" min="40" max="56" step="1" value="48" aria-label="Полезных часов в день по факту августа">
+          <span class="assumption-note" id="a-cal-note">калибровка по августу: 176 + 2,5 × 18 = 221 контакт → 0,217 ч на контакт</span>
+        </div>
+      </div>
+      <div class="assumptions-foot">
+        <span class="assumptions-status" id="assumptions-status">Базовые допущения из задания.</span>
+        <button class="chip-btn" id="assumptions-reset" type="button" hidden>Сбросить к базовым</button>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== 05 · РЕШЕНИЕ ===================== -->
+<section class="section" id="decision">
+  <div class="container">
+    <div class="section-head" style="text-align:center">
+      <div class="eyebrow">05 · Решение</div>
+      <h2>Что делать</h2>
+    </div>
+
+    <div class="cta-wrap">
+      <button class="btn-primary" id="rec-toggle" type="button" aria-expanded="false" aria-controls="rec-block">Показать рекомендацию</button>
+    </div>
+
+    <div class="rec" id="rec-block" hidden>
+      <div class="rec-grid">
+
+        <article class="card rec-scenario">
+          <div class="rec-kicker">Ваш сценарий</div>
+          <div class="chips">
+            <span class="chip" id="chip-period">Август (факт)</span>
+            <span class="chip" id="chip-mgr">9,2 в смене</span>
+            <span class="chip chip--reserve" id="chip-status">Резерв</span>
+            <span class="chip" id="chip-util">75%</span>
+          </div>
+          <h3 id="rec-title">Резерв 25%: 9,2 в смене дают запас.</h3>
+          <ul class="rec-facts" id="rec-facts">
+            <li>Нагрузка — 5,2 ч из 7 на менеджера: ёмкость смены 64,4 ч против 48,0 ч потребности.</li>
+            <li>Вечернее окно 18:30–22:30 требует 7,7 человека одновременно.</li>
+          </ul>
+          <div class="rec-sub">Что сделать</div>
+          <ol class="rec-actions" id="rec-actions">
+            <li>Нанять больше под текущий поток не нужно — мощности хватает.</li>
+            <li>Узкое место — скорость: 6% ответов за 15 минут, медиана 8 ч 40 мин.</li>
+            <li>Запас направьте в вечернее окно и на горячие заявки: там конверсия в 6 раз выше на полной оплате.</li>
+          </ol>
+        </article>
+
+        <article class="card rec-strategy">
+          <div class="rec-kicker">Вывод</div>
+          <h3 id="verdict-title">Нужен дополнительный ресурс (прогноз). Способ: своя вечерняя смена или только штатные сотрудники.<sup>*</sup></h3>
+
+          <div class="rec-sub">Почему</div>
+          <ul class="rec-facts" id="why-list">
+            <li>Узкое место — скорость и вечернее окно, а не численность: в августе загрузка 75%, но лишь 6% заявок получают ответ за 15 минут, медиана — 8 ч 40 мин.</li>
+            <li>64% потока приходит в 18:30–22:30: в августе в окне нужно 7,7 человека одновременно, в сентябре по прогнозу — 10,4.</li>
+            <li>Август закрывается 7 сменами в день (≈10 FTE по 5/2, 12 с резервом). Сентябрьский прогноз ~266 контактов требует уже 10 смен (≈14 FTE, 17 с резервом) — при 9,2 в смене это 101% загрузки. Пик 690 контактов (26 смен) закрывается surge-пулом, а не штатом.</li>
+          </ul>
+
+          <div class="rec-sub">Что сделать в любом случае</div>
+          <ol class="rec-steps" id="steps-list">
+            <li>SLA на первый ответ: 15 минут в окне 18:30–22:30, оплата за результат.</li>
+            <li>Покрыть окно 18:30–22:30: 8 человек на линии в августе и 11 по сентябрьскому прогнозу.</li>
+            <li>Зафиксировать численность 10–12 FTE на август и 14–17 FTE под сентябрьский прогноз; отдельный surge-пул на запуски.</li>
+          </ol>
+
+          <aside class="asterisk">
+            <p class="asterisk-title">* От чего зависит выбор способа</p>
+            <p>Для обоснованного выбора требуются следующие данные:</p>
+            <ul>
+              <li>стоимость оплаченного заказа — своя (ЗП + взносы + руководитель + простой в низкий сезон) против тарифа подрядчика;</li>
+              <li>готовность подрядчика подписать SLA 15 минут и пройти пилот за 4 недели;</li>
+              <li>подтверждённый прогноз потока на сентябрь и дальше — сейчас сентябрь считается по гипотезе роста +38% в месяц.</li>
+            </ul>
+            <p class="rule" id="rule"><b>Правило:</b> поток ≥ 260 контактов/день (100% ёмкости команды 9,2 × 7 ч) или подрядчик провалил пилот → только штатные сотрудники; поток ниже, подрядчик укладывается в SLA и дешевле → своя вечерняя смена + подрядчик на день и пики. Август (194 контакта в день) — ниже порога, сентябрьский прогноз (~266) — выше.</p>
+          </aside>
+        </article>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>Данные условные — из тестового задания · NovaSkill · 2026</span>
+    <span>Макет интерфейса</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* Вкладки периода — только факт-аналитика (KPI, график, воронка) */
+  var PERIODS = {
+    jun: { label:'Июнь',  warm:92,  hot:9,  orders:'22,1', paid:'10,3', warmDelta:'старт наблюдения', warmDeltaCls:'kpi-delta--neutral', hotDelta:'—',         hotDeltaCls:'kpi-delta--neutral', ordersDelta:'—' },
+    jul: { label:'Июль',  warm:127, hot:14, orders:'31,4', paid:'14,9', warmDelta:'+38,0% к июню',   warmDeltaCls:'', hotDelta:'+55,6% к июню', hotDeltaCls:'', ordersDelta:'+42,4% к июню' },
+    aug: { label:'Август',warm:176, hot:18, orders:'42,7', paid:'20,1', warmDelta:'+38,6% к июлю',   warmDeltaCls:'', hotDelta:'+28,6% к июлю', hotDeltaCls:'', ordersDelta:'+35,9% к июлю' }
+  };
+
+  /* Исходные данные задания — не редактируются */
+  var DATA = {
+    augWarm:176, augHot:18,          /* факт августа, контактов в день */
+    sepWarm:243, sepHot:23,          /* прогноз сентября, контактов в день */
+    peakTotal:690, peakHot:86,       /* пиковый день запуска */
+    vendorMgr:9.2,                   /* команда подрядчика в смене */
+    eveningShare:0.64, eveningHours:4 /* 64% потока в окне 18:30–22:30 (4 часа) */
+  };
+
+  /* Горизонты расчёта ресурса: август — факт, сентябрь — прогноз (+38% в месяц) */
+  var HORIZONS = {
+    aug: { label:'Август',   tag:'факт',    forecast:false,
+           note:'Расчёт по факту августа: 176 тёплых + 18 горячих в день.' },
+    sep: { label:'Сентябрь', tag:'прогноз', forecast:true,
+           note:'Прогноз: ~243 тёплых + ~23 горячих в день при сохранении роста +38% в месяц — это не факт.' }
+  };
+
+  /* Допущения: базовые значения и разумные пределы (мин, макс, шаг) */
+  var BASE = { hours:7, reserve:0.15, weight:2.5, calib:48 };
+  var LIMITS = {
+    hours:[6, 8, 0.5],
+    reserve:[5, 25, 1],   /* в процентах для слайдера */
+    weight:[1.5, 3.5, 0.1],
+    calib:[40, 56, 1]
+  };
+
+  var state = { period:'aug', horizon:'aug', managers:9.2, hours:BASE.hours, reserve:BASE.reserve, weight:BASE.weight, calib:BASE.calib };
+
+  function $(id){ return document.getElementById(id); }
+  function fmt1(n){
+    var r = Math.round(n*10)/10;
+    return r.toFixed(1).replace('.', ',');
+  }
+  function fmtNum(n){
+    var r = Math.round(n*10)/10;
+    return r % 1 === 0 ? String(r) : r.toFixed(1).replace('.', ',');
+  }
+  function fmt3(n){
+    return (Math.round(n*1000)/1000).toFixed(3).replace('.', ',');
+  }
+  function pct(u){ return Math.round(u*100) + '%'; }
+  function setCell(name, value){
+    var els = document.querySelectorAll('[data-cell="' + name + '"]');
+    for (var i=0;i<els.length;i++){ els[i].textContent = value; }
+  }
+  function setRangeFill(range, min, max, value){
+    var fill = (value - min) / (max - min) * 100;
+    range.style.setProperty('--fill', Math.max(0, Math.min(100, fill)).toFixed(2) + '%');
+  }
+
+  /* Одна модель на весь макет:
+     ч/контакт = калибровка ÷ (176 + вес × 18);
+     W_авг = калибровка; W_сен = калибровка × (243 + вес × 23) ÷ (176 + вес × 18);
+     пик = ((690 − 86) + вес × 86) × ч/контакт;
+     порог 100% ёмкости команды 9,2 = 9,2 × часы × 194 ÷ калибровка (в сырых контактах августа). */
+  function contactHours(){
+    return state.calib / (DATA.augWarm + state.weight * DATA.augHot);
+  }
+  function horizonHours(hz){
+    if (hz === 'aug') return state.calib;
+    return state.calib * (DATA.sepWarm + state.weight * DATA.sepHot) / (DATA.augWarm + state.weight * DATA.augHot);
+  }
+  function horizonStats(hz){
+    var W = horizonHours(hz), h = state.hours, r = state.reserve;
+    var need = W / h;
+    var evening = DATA.eveningShare * W / DATA.eveningHours;
+    var shiftsDay = Math.ceil(need - 1e-9);
+    var shiftsWeek = shiftsDay * 7;
+    var fte52 = shiftsWeek / 5, res52 = fte52 * (1 + r), hire52 = Math.ceil(res52 - 1e-9);
+    var fte6 = shiftsWeek / 6, res6 = fte6 * (1 + r), hire6 = Math.ceil(res6 - 1e-9);
+    return { W:W, need:need, evening:evening, shiftsDay:shiftsDay, shiftsWeek:shiftsWeek,
+             fte52:fte52, res52:res52, hire52:hire52, fte6:fte6, res6:res6, hire6:hire6 };
+  }
+
+  function derived(){
+    var h = HORIZONS[state.horizon], hrs = state.hours, m = state.managers;
+    var s = horizonStats(state.horizon);
+    var W = s.W;
+    var cap = m * hrs;
+    var u = W / cap;
+    var load = W / m;
+    var target = Math.max(s.need, s.evening);
+    var targetMax = W / (0.85 * hrs);
+    /* статус считаем от той же округлённой загрузки, которую видит пользователь */
+    var utilPct = Math.round(u*100);
+    var status = utilPct > 100 ? 'deficit' : (utilPct >= 85 ? 'balance' : 'reserve');
+
+    var peakHours = ((DATA.peakTotal - DATA.peakHot) + state.weight * DATA.peakHot) * contactHours();
+    var peakShifts = Math.ceil(peakHours / hrs - 1e-9);
+    var threshold = DATA.vendorMgr * hrs * (DATA.augWarm + DATA.augHot) / state.calib;
+
+    return { h:h, hrs:hrs, m:m, cap:cap, u:u, load:load, target:target, targetMax:targetMax, status:status,
+             peakHours:peakHours, peakShifts:peakShifts, threshold:threshold,
+             W:W, need:s.need, evening:s.evening, shiftsDay:s.shiftsDay, shiftsWeek:s.shiftsWeek,
+             fte52:s.fte52, res52:s.res52, hire52:s.hire52, fte6:s.fte6, res6:s.res6, hire6:s.hire6 };
+  }
+
+  var STATUS_LABEL = { reserve:'Резерв', balance:'Баланс', deficit:'Дефицит' };
+
+  /* ---------- period (факт-аналитика) ---------- */
+  function updatePeriodUI(){
+    var p = PERIODS[state.period];
+
+    $('kpi-warm').textContent = p.warm;
+    $('kpi-warm-delta').textContent = p.warmDelta;
+    $('kpi-warm-delta').className = 'kpi-delta ' + p.warmDeltaCls;
+
+    $('kpi-hot').textContent = p.hot;
+    $('kpi-hot-delta').textContent = p.hotDelta;
+    $('kpi-hot-delta').className = 'kpi-delta ' + p.hotDeltaCls;
+
+    $('kpi-orders').textContent = p.orders;
+    $('kpi-orders-delta').textContent = p.ordersDelta;
+
+    $('funnel-orders').textContent = p.orders;
+    $('funnel-paid').textContent = p.paid;
+
+    var cols = document.querySelectorAll('#chart .chart-col');
+    for (var i=0;i<cols.length;i++){
+      cols[i].classList.toggle('is-active', cols[i].getAttribute('data-month') === state.period);
+    }
+  }
+
+  /* ---------- horizon (расчёт ресурса) ---------- */
+  function updateHorizonUI(){
+    var d = derived(), h = d.h, rp = Math.round(state.reserve*100);
+
+    $('horizon-note').textContent = h.note;
+
+    $('staff-title').textContent = 'Расчёт численности: ' + h.label.toLowerCase() + ' (' + h.tag + ')';
+    setCell('week', String(d.shiftsWeek));
+    setCell('fte52', fmt1(d.fte52));
+    setCell('res52', fmt1(d.res52));
+    setCell('hire52', String(d.hire52));
+    setCell('fte6', fmt1(d.fte6));
+    setCell('res6', fmt1(d.res6));
+    setCell('hire6', String(d.hire6));
+
+    var rls = document.querySelectorAll('[data-reserve-label]');
+    for (var i=0;i<rls.length;i++){ rls[i].textContent = 'С резервом ' + rp + '%'; }
+
+    $('staff-note').textContent = 'Смен в день: ' + fmt1(d.W) + ' ÷ ' + fmtNum(d.hrs) + ' = ' + fmt1(d.need) + ' → ' + d.shiftsDay + '. В неделю — ' + d.shiftsWeek + ' смен. Резерв ' + rp + '% — отпуска, болезни, пики.';
+
+    $('peak-regular').textContent = d.shiftsDay + ' смен';
+    $('peak-bar-regular').style.width = Math.max(2, Math.round(d.shiftsDay / d.peakShifts * 100)) + '%';
+    $('peak-shifts').textContent = d.peakShifts + ' смен';
+    $('peak-hours').textContent = Math.round(d.peakHours) + ' ч';
+    $('peak-diff').textContent = '+' + (d.peakShifts - d.shiftsDay) + ' смен';
+    $('peak-diff-tail').textContent = 'сверх обычных ' + d.shiftsDay + ' — на два дня запуска';
+
+    $('cap-label').textContent = 'ёмкость смены против ' + fmt1(d.W) + ' ч потребности';
+
+    updateInsightUI(d);
+    updateStrategyUI(d);
+  }
+
+  /* Врезка под графиком: сравнение потоков с порогом 100% ёмкости команды 9,2 */
+  function updateInsightUI(d){
+    var thr = Math.round(d.threshold);
+    var augFlow = DATA.augWarm + DATA.augHot;
+    var sepFlow = DATA.sepWarm + DATA.sepHot;
+    var text;
+    if (augFlow >= d.threshold){
+      text = 'Уже август не закрывается текущей командой: ' + augFlow + ' контакта в день выше 100% её ёмкости (~' + thr + ').';
+    } else if (sepFlow >= d.threshold){
+      text = 'При таком прогнозе сентябрь уже не закрывается текущей командой: ~' + sepFlow + ' контактов (243 тёплых + 23 горячих) выше 100% её ёмкости (~' + thr + ').';
+    } else {
+      text = 'Сентябрьский прогноз (~' + sepFlow + ' контактов) укладывается в 100% ёмкости команды 9,2 (~' + thr + '), но запас на пики остаётся небольшим.';
+    }
+    $('chart-insight').textContent = text;
+  }
+
+  /* ---------- стратегический вывод: всегда от команды 9,2 и двух горизонтов ---------- */
+  function fteRange(s){
+    var a = Math.round(s.fte52);
+    return a === s.hire52 ? String(a) : a + '–' + s.hire52;
+  }
+
+  function updateStrategyUI(d){
+    var hrs = d.hrs;
+    var aug = horizonStats('aug'), sep = horizonStats('sep');
+    var uAug = aug.W / (DATA.vendorMgr * hrs), uSep = sep.W / (DATA.vendorMgr * hrs);
+    var augFlow = DATA.augWarm + DATA.augHot, sepFlow = DATA.sepWarm + DATA.sepHot;
+    var rp = Math.round(state.reserve*100);
+
+    var head, tail;
+    if (uAug > 1){
+      head = 'Нужен дополнительный ресурс уже сейчас: август не закрывается командой 9,2.';
+      tail = ' Способ: своя вечерняя смена или только штатные сотрудники.';
+    } else if (uSep > 1){
+      head = 'Нужен дополнительный ресурс (прогноз).';
+      tail = ' Способ: своя вечерняя смена или только штатные сотрудники.';
+    } else if (uSep >= 0.85){
+      head = 'Ресурс на пределе (прогноз).';
+      tail = ' Способ: своя вечерняя смена + резерв на пики.';
+    } else {
+      head = 'Дополнительный ресурс не нужен (прогноз).';
+      tail = ' Достаточно своей вечерней смены под окно 18:30–22:30.';
+    }
+    $('verdict-title').innerHTML = head + tail + '<sup>*</sup>';
+
+    var why = [
+      'Узкое место — скорость и вечернее окно, а не численность: в августе загрузка ' + pct(uAug) + ', но лишь 6% заявок получают ответ за 15 минут, медиана — 8 ч 40 мин.',
+      '64% потока приходит в 18:30–22:30: в августе в окне нужно ' + fmt1(aug.evening) + ' человека одновременно, в сентябре по прогнозу — ' + fmt1(sep.evening) + '.',
+      'Август закрывается ' + aug.shiftsDay + ' сменами в день (≈' + Math.round(aug.fte52) + ' FTE по 5/2, ' + aug.hire52 + ' с резервом). Сентябрьский прогноз ~' + sepFlow + ' контактов требует уже ' + sep.shiftsDay + ' смен (≈' + Math.round(sep.fte52) + ' FTE, ' + sep.hire52 + ' с резервом) — при 9,2 в смене это ' + pct(uSep) + ' загрузки. Пик 690 контактов (' + d.peakShifts + ' смен) закрывается surge-пулом, а не штатом.'
+    ];
+    var whyEl = $('why-list');
+    whyEl.innerHTML = '';
+    for (var i=0;i<why.length;i++){
+      var li = document.createElement('li');
+      li.textContent = why[i];
+      whyEl.appendChild(li);
+    }
+
+    var steps = [
+      'SLA на первый ответ: 15 минут в окне 18:30–22:30, оплата за результат.',
+      'Покрыть окно 18:30–22:30: ' + Math.ceil(aug.evening - 1e-9) + ' человек на линии в августе и ' + Math.ceil(sep.evening - 1e-9) + ' по сентябрьскому прогнозу.',
+      'Зафиксировать численность ' + fteRange(aug) + ' FTE на август и ' + fteRange(sep) + ' FTE под сентябрьский прогноз; отдельный surge-пул на запуски.'
+    ];
+    var stepsEl = $('steps-list');
+    stepsEl.innerHTML = '';
+    for (var j=0;j<steps.length;j++){
+      var st = document.createElement('li');
+      st.textContent = steps[j];
+      stepsEl.appendChild(st);
+    }
+
+    var ending;
+    if (augFlow >= d.threshold){
+      ending = ' Август (' + augFlow + ' контакта в день) уже выше порога — расширять ресурс нужно сейчас.';
+    } else if (sepFlow >= d.threshold){
+      ending = ' Август (' + augFlow + ' контакта в день) — ниже порога, сентябрьский прогноз (~' + sepFlow + ') — выше.';
+    } else {
+      ending = ' Август (' + augFlow + ' контакта в день) и сентябрьский прогноз (~' + sepFlow + ') — ниже порога.';
+    }
+    $('rule').innerHTML = '<b>Правило:</b> поток ≥ ' + Math.round(d.threshold) + ' контактов/день (100% ёмкости команды 9,2 × ' + fmtNum(hrs) + ' ч) или подрядчик провалил пилот → только штатные сотрудники; поток ниже, подрядчик укладывается в SLA и дешевле → своя вечерняя смена + подрядчик на день и пики.' + ending;
+  }
+
+  /* ---------- допущения: контролы и сводка ---------- */
+  function updateAssumptionUI(){
+    var hrs = state.hours, rp = Math.round(state.reserve*100), w = state.weight, c = state.calib;
+    $('a-hours-out').textContent = fmtNum(hrs) + ' ч';
+    $('a-reserve-out').textContent = rp + '%';
+    $('a-weight-out').textContent = fmtNum(w);
+    $('a-calib-out').textContent = c + ' ч';
+
+    var augWeighted = DATA.augWarm + w * DATA.augHot;
+    $('a-cal-note').textContent = 'калибровка по августу: 176 + ' + fmtNum(w) + ' × 18 = ' + Math.round(augWeighted) + ' контакт → ' + fmt3(c / augWeighted) + ' ч на контакт';
+
+    var changed = Math.abs(hrs - BASE.hours) > 1e-9 || Math.abs(state.reserve - BASE.reserve) > 1e-9 || Math.abs(w - BASE.weight) > 1e-9 || Math.abs(c - BASE.calib) > 1e-9;
+    $('assumptions-hint').textContent = fmtNum(hrs) + ' ч · резерв ' + rp + '% · вес горячей ' + fmtNum(w) + ' · калибровка ' + c + ' ч';
+    $('assumptions-hint').classList.toggle('is-changed', changed);
+    $('assumptions-flag').hidden = !changed;
+    $('assumptions-status').textContent = changed ? 'Допущения изменены — все расчёты и вывод пересчитаны.' : 'Базовые допущения из задания.';
+    $('assumptions-status').classList.toggle('is-changed', changed);
+    $('assumptions-reset').hidden = !changed;
+
+    setRangeFill($('a-hours'), LIMITS.hours[0], LIMITS.hours[1], hrs);
+    setRangeFill($('a-reserve'), LIMITS.reserve[0], LIMITS.reserve[1], rp);
+    setRangeFill($('a-weight'), LIMITS.weight[0], LIMITS.weight[1], w);
+    setRangeFill($('a-calib'), LIMITS.calib[0], LIMITS.calib[1], c);
+  }
+
+  /* ---------- managers / slider ---------- */
+  function updateManagerUI(){
+    var d = derived();
+    /* максимум слайдера всегда выше цели и границы 85%, чтобы «цель» была достижима */
+    var maxM = Math.max(14, Math.ceil(Math.max(d.target, d.targetMax) + 2));
+    if (state.managers > maxM){
+      state.managers = maxM;
+      d = derived();
+    }
+    var range = $('mgr');
+    range.max = String(maxM);
+    range.value = String(state.managers);
+    setRangeFill(range, 3, maxM, state.managers);
+
+    $('mgr-value').textContent = fmt1(state.managers);
+
+    var badge = $('status-badge');
+    badge.textContent = STATUS_LABEL[d.status];
+    badge.className = 'badge badge--' + d.status;
+
+    $('util-value').textContent = pct(d.u);
+    var markerPct = Math.max(0, Math.min(120, d.u*100)) / 120 * 100;
+    $('meter-marker').style.left = markerPct.toFixed(2) + '%';
+
+    $('load-value').textContent = fmt1(d.load) + ' ч';
+    $('load-label').textContent = 'нагрузка на менеджера из ' + fmtNum(d.hrs) + ' ч';
+    $('cap-value').textContent = fmt1(d.cap) + ' ч';
+
+    var targetStr = fmt1(d.target);
+    $('target-value').textContent = targetStr;
+    $('target-btn').textContent = targetStr;
+
+    var eveningGap = d.evening > d.targetMax; /* вечернее окно требует больше, чем граница 85% */
+    var hint;
+    if (d.status === 'deficit'){
+      var add = Math.max(d.need - d.m, 0.1);
+      hint = 'Добавьте ' + fmt1(add) + ' в смену — до ' + fmt1(d.need) + ' (загрузка 100%). Комфортно с вечерним окном: ' + fmt1(d.target) + '.';
+    } else if (d.status === 'balance'){
+      if (eveningGap){
+        hint = 'Средняя загрузка в норме, но вечернее окно не закрыто — нужно ' + fmt1(d.evening) + ' одновременно. Держите резерв ' + Math.round(state.reserve*100) + '% и surge-пул на запуски.';
+      } else {
+        hint = 'В балансе: загрузка 85–100%, запас на отпуска и пики почти исчерпан — держите резерв ' + Math.round(state.reserve*100) + '% и surge-пул на запуски.';
+      }
+    } else {
+      var diff = d.m - d.targetMax;
+      if (diff > 0.05){
+        if (eveningGap){
+          hint = 'До баланса: убрать ' + fmt1(diff) + ' из смены. Ниже ' + fmt1(d.target) + ' не опускайтесь — столько нужно в вечернем окне 18:30–22:30.';
+        } else {
+          hint = 'До баланса: убрать ' + fmt1(diff) + ' из смены. Запас можно направить в вечернее окно — там нужно ' + fmt1(d.evening) + ' одновременно.';
+        }
+      } else {
+        hint = 'Вы на границе резерва: запас минимальный. Направьте его в вечернее окно — там нужно ' + fmt1(d.evening) + ' одновременно.';
+      }
+    }
+    $('hint').textContent = hint;
+  }
+
+  /* ---------- recommendation ---------- */
+  function updateRecUI(){
+    var d = derived(), h = d.h, m = d.m, W = d.W, cap = d.cap, u = d.u, load = d.load;
+    var hrs = fmtNum(d.hrs), rp = Math.round(state.reserve*100);
+    var status = d.status;
+
+    $('chip-period').textContent = h.label + ' (' + h.tag + ')';
+    $('chip-mgr').textContent = fmt1(m) + ' в смене';
+
+    var chipStatus = $('chip-status');
+    chipStatus.textContent = STATUS_LABEL[status];
+    chipStatus.className = 'chip chip--' + status;
+
+    $('chip-util').textContent = pct(u);
+
+    var title, facts, actions;
+
+    if (status === 'reserve'){
+      var reservePct = Math.round((1 - u) * 100);
+      title = 'Резерв ' + reservePct + '%: ' + fmt1(m) + ' в смене дают запас.';
+      facts = [
+        'Нагрузка — ' + fmt1(load) + ' ч из ' + hrs + ' на менеджера: ёмкость смены ' + fmt1(cap) + ' ч против ' + fmt1(W) + ' ч потребности.',
+        'Вечернее окно 18:30–22:30 требует ' + fmt1(d.evening) + ' человека одновременно.'
+      ];
+      actions = [
+        'Нанять больше не нужно — мощности хватает под этот поток.',
+        'Узкое место — скорость: 6% ответов за 15 минут, медиана 8 ч 40 мин.',
+        'Запас направьте в вечернее окно и на горячие заявки: там конверсия в 6 раз выше на полной оплате.'
+      ];
+    } else if (status === 'balance'){
+      title = 'Баланс: ' + pct(u) + ' загрузки — поток помещается, но запаса почти нет.';
+      facts = [
+        'Нагрузка ' + fmt1(load) + ' ч из ' + hrs + '; ёмкость смены ' + fmt1(cap) + ' ч против ' + fmt1(W) + ' ч.',
+        'В окне 18:30–22:30 нужно ' + fmt1(d.evening) + ' человека одновременно.'
+      ];
+      actions = [
+        'Зафиксируйте ' + fmt1(m) + ' в смене как минимум для этого горизонта.',
+        'Заложите резерв ' + rp + '% на отпуска и болезни — это ' + d.hire52 + ' FTE по графику 5/2.',
+        'На пиковые дни держите surge-пул, а не постоянный штат.'
+      ];
+    } else {
+      var add = Math.max(d.need - m, 0.1);
+      var gap = W - cap;
+      title = 'Дефицит: ' + fmt1(m) + ' в смене не закрывают поток.';
+      facts = [
+        'Нужно ' + fmt1(W) + ' ч/день, ёмкость ' + fmt1(cap) + ' ч — не хватает ' + fmt1(gap) + ' ч.',
+        'Нагрузка ' + fmt1(load) + ' ч на человека при ' + hrs + ' доступных.'
+      ];
+      actions = [
+        'Добавьте ' + fmt1(add) + ' в смену — минимум до ' + fmt1(d.need) + ' (100%), комфортно ' + fmt1(d.target) + ' с вечерним окном.',
+        gap >= 2
+          ? 'Или снимите ' + fmt1(gap) + ' ч/день автоматизацией и переносом касаний.'
+          : 'Небольшой разрыв закройте автоматизацией касаний или перераспределением смены.',
+        'Пик 690 контактов закрывайте surge-пулом, не штатом.'
+      ];
+    }
+
+    if (h.forecast){
+      facts.unshift('Прогноз сентября: ~243 тёплых + ~23 горячих в день при сохранении роста +38% в месяц.');
+    }
+
+    $('rec-title').textContent = title;
+
+    var factsEl = $('rec-facts');
+    factsEl.innerHTML = '';
+    facts.forEach(function(t){
+      var li = document.createElement('li');
+      li.textContent = t;
+      factsEl.appendChild(li);
+    });
+
+    var actionsEl = $('rec-actions');
+    actionsEl.innerHTML = '';
+    actions.forEach(function(t){
+      var li = document.createElement('li');
+      li.textContent = t;
+      actionsEl.appendChild(li);
+    });
+  }
+
+  function updateAll(){
+    updatePeriodUI();
+    updateHorizonUI();
+    updateManagerUI();
+    updateRecUI();
+    updateAssumptionUI();
+  }
+
+  /* ---------- events ---------- */
+  var periodBtns = document.querySelectorAll('#period-tabs .seg-btn');
+  for (var i=0;i<periodBtns.length;i++){
+    periodBtns[i].addEventListener('click', function(){
+      state.period = this.getAttribute('data-period');
+      for (var j=0;j<periodBtns.length;j++){
+        var active = periodBtns[j] === this;
+        periodBtns[j].classList.toggle('is-active', active);
+        periodBtns[j].setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+      updateAll();
+    });
+  }
+
+  var horizonBtns = document.querySelectorAll('.horizon-toggle .seg-btn');
+  for (var hb=0;hb<horizonBtns.length;hb++){
+    horizonBtns[hb].addEventListener('click', function(){
+      var hval = this.getAttribute('data-horizon');
+      state.horizon = hval;
+      for (var j=0;j<horizonBtns.length;j++){
+        /* синхронизируем оба переключателя: в блоке «Нагрузка» и в шапке */
+        var active = horizonBtns[j].getAttribute('data-horizon') === hval;
+        horizonBtns[j].classList.toggle('is-active', active);
+        horizonBtns[j].setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+      updateAll();
+    });
+  }
+
+  var funnelBtns = document.querySelectorAll('.funnel-toggle .seg-btn');
+  var funnelPanels = document.querySelectorAll('[data-funnel-panel]');
+  for (var f=0;f<funnelBtns.length;f++){
+    funnelBtns[f].addEventListener('click', function(){
+      var type = this.getAttribute('data-funnel');
+      for (var j=0;j<funnelBtns.length;j++){
+        var active = funnelBtns[j] === this;
+        funnelBtns[j].classList.toggle('is-active', active);
+        funnelBtns[j].setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+      for (var k=0;k<funnelPanels.length;k++){
+        funnelPanels[k].hidden = funnelPanels[k].getAttribute('data-funnel-panel') !== type;
+      }
+    });
+  }
+
+  $('mgr').addEventListener('input', function(){
+    state.managers = parseFloat(this.value);
+    updateManagerUI();
+    updateRecUI();
+  });
+
+  var quickBtns = document.querySelectorAll('.quick-row .chip-btn');
+  for (var q=0;q<quickBtns.length;q++){
+    quickBtns[q].addEventListener('click', function(){
+      var mode = this.getAttribute('data-set');
+      if (mode === 'current'){
+        state.managers = 9.2;
+      } else {
+        var d = derived();
+        state.managers = Math.round(d.target*10)/10;
+      }
+      updateManagerUI();
+      updateRecUI();
+    });
+  }
+
+  /* ---------- допущения: пересчёт сразу при движении слайдера ---------- */
+  var assumptionCtrls = [
+    { id:'a-hours',   key:'hours',   toState:function(v){ return parseFloat(v); } },
+    { id:'a-reserve', key:'reserve', toState:function(v){ return parseFloat(v)/100; } },
+    { id:'a-weight',  key:'weight',  toState:function(v){ return parseFloat(v); } },
+    { id:'a-calib',   key:'calib',   toState:function(v){ return parseFloat(v); } }
+  ];
+  for (var a=0;a<assumptionCtrls.length;a++){
+    (function(ctrl){
+      $(ctrl.id).addEventListener('input', function(){
+        state[ctrl.key] = ctrl.toState(this.value);
+        updateAll();
+      });
+    })(assumptionCtrls[a]);
+  }
+  $('assumptions-reset').addEventListener('click', function(){
+    state.hours = BASE.hours;
+    state.reserve = BASE.reserve;
+    state.weight = BASE.weight;
+    state.calib = BASE.calib;
+    $('a-hours').value = String(BASE.hours);
+    $('a-reserve').value = String(Math.round(BASE.reserve*100));
+    $('a-weight').value = String(BASE.weight);
+    $('a-calib').value = String(BASE.calib);
+    updateAll();
+  });
+
+  var toggle = $('rec-toggle');
+  var recBlock = $('rec-block');
+  toggle.addEventListener('click', function(){
+    var opening = recBlock.hidden;
+    recBlock.hidden = !opening;
+    toggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    toggle.textContent = opening ? 'Скрыть рекомендацию' : 'Показать рекомендацию';
+    if (opening){
+      updateRecUI();
+      recBlock.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    }
+  });
+
+  /* ---------- подмена переключателя в шапке при прокрутке ----------
+     Пока переключатель горизонта из блока «Нагрузка» виден (или ещё ниже),
+     в шапке — вкладки периода. Как только он ушёл за шапку вверх —
+     в шапке появляется переключатель горизонта, синхронный с тем, что в блоке.
+     При прокрутке наверх вкладки периода возвращаются. */
+  var topbar = document.querySelector('.topbar');
+  var horizonRow = document.querySelector('.horizon-row');
+  var periodTabs = $('period-tabs');
+  var topbarHorizon = $('topbar-horizon');
+  var horizonInTopbar = false;
+
+  function syncTopbarTabs(){
+    var topbarH = topbar.getBoundingClientRect().height;
+    var past = horizonRow.getBoundingClientRect().bottom < topbarH;
+    if (past === horizonInTopbar) return;
+    horizonInTopbar = past;
+    periodTabs.hidden = past;
+    topbarHorizon.hidden = !past;
+  }
+
+  function onScroll(){
+    syncTopbarTabs();
+  }
+  window.addEventListener('scroll', onScroll, { passive:true });
+  window.addEventListener('resize', onScroll);
+  syncTopbarTabs();
+
+  updateAll();
+})();
+</script>
+</body>
+</html>
